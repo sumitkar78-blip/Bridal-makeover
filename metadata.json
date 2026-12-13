@@ -1,0 +1,6 @@
+{
+  "name": "Maison Aurelia — Bridal Makeover & Beauty Studio",
+  "description": "Luxury bridal makeover, HD & airbrush makeup, hairstyling, skincare, nail art, and real-time online appointment booking studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

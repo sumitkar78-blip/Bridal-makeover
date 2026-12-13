@@ -1,0 +1,270 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Primitives ──────────────────────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'sumitkar78@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isOptStringList(data, key, maxSize) {
+      return !(key in data) || (
+        data[key] is list &&
+        data[key].size() <= maxSize &&
+        (data[key].size() == 0 || data[key][0] is string)
+      );
+    }
+
+    // ─── Validation Blueprints ───────────────────────────────────────────────
+    function isValidService(data) {
+      return data.keys().hasAll(['name', 'category', 'description', 'priceLabel', 'priceAmount', 'durationMinutes', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'description', 'priceLabel', 'priceAmount', 'durationMinutes', 'imageUrl', 'isActive', 'isFeatured', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 500
+        && data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 60
+        && data.priceAmount is number && data.priceAmount >= 0 && data.priceAmount <= 1000000
+        && data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 720
+        && isOptString(data, 'imageUrl', 500)
+        && data.isActive is bool
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && isOptNumber(data, 'sortOrder', 0, 10000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['name', 'description', 'includedServices', 'sessionsCount', 'priceLabel', 'priceAmount', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'tagline', 'description', 'includedServices', 'sessionsCount', 'consultationDetails', 'priceLabel', 'priceAmount', 'isActive', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && isOptString(data, 'tagline', 160)
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 600
+        && data.includedServices is list && data.includedServices.size() <= 20
+        && (data.includedServices.size() == 0 || data.includedServices[0] is string)
+        && data.sessionsCount is number && data.sessionsCount >= 1 && data.sessionsCount <= 20
+        && isOptString(data, 'consultationDetails', 300)
+        && data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 60
+        && data.priceAmount is number && data.priceAmount >= 0 && data.priceAmount <= 2000000
+        && data.isActive is bool
+        && isOptNumber(data, 'sortOrder', 0, 10000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['studioName', 'openingTime', 'closingTime', 'workingDays', 'slotIntervalMinutes', 'dailyCapacity', 'updatedAt'])
+        && data.keys().hasOnly(['studioName', 'address', 'phone', 'whatsappNumber', 'email', 'instagramUrl', 'mapsEmbedUrl', 'openingTime', 'closingTime', 'workingDays', 'slotIntervalMinutes', 'dailyCapacity', 'depositPercent', 'holidays', 'blockedDates', 'updatedAt'])
+        && data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 100
+        && isOptString(data, 'address', 300)
+        && isOptString(data, 'phone', 40)
+        && isOptString(data, 'whatsappNumber', 30)
+        && isOptString(data, 'email', 120)
+        && isOptString(data, 'instagramUrl', 200)
+        && isOptString(data, 'mapsEmbedUrl', 500)
+        && isValidTimeStr(data.openingTime)
+        && isValidTimeStr(data.closingTime)
+        && data.workingDays is list && data.workingDays.size() <= 7
+        && (data.workingDays.size() == 0 || data.workingDays[0] is number)
+        && data.slotIntervalMinutes is number && data.slotIntervalMinutes >= 15 && data.slotIntervalMinutes <= 180
+        && data.dailyCapacity is number && data.dailyCapacity >= 1 && data.dailyCapacity <= 50
+        && isOptNumber(data, 'depositPercent', 0, 100)
+        && isOptStringList(data, 'holidays', 100)
+        && isOptStringList(data, 'blockedDates', 100)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicSlot(data) {
+      return data.keys().hasAll(['date', 'time', 'startMinutes', 'endMinutes', 'bookingRef', 'status', 'createdAt'])
+        && data.keys().hasOnly(['date', 'time', 'startMinutes', 'endMinutes', 'bookingRef', 'status', 'createdAt'])
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.startMinutes is number && data.startMinutes >= 0 && data.startMinutes <= 1440
+        && data.endMinutes is number && data.endMinutes > data.startMinutes && data.endMinutes <= 1440
+        && data.bookingRef is string && data.bookingRef.size() >= 4 && data.bookingRef.size() <= 40
+        && data.status in ['pending', 'confirmed', 'cancelled', 'completed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['bookingRef', 'customerName', 'mobile', 'whatsapp', 'date', 'time', 'startMinutes', 'endMinutes', 'durationMinutes', 'totalPrice', 'status', 'paymentStatus', 'slotLockId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['bookingRef', 'customerName', 'mobile', 'whatsapp', 'email', 'serviceIds', 'serviceNames', 'packageId', 'packageName', 'date', 'time', 'startMinutes', 'endMinutes', 'durationMinutes', 'totalPrice', 'priceLabel', 'notes', 'status', 'paymentStatus', 'paymentAmount', 'paymentMode', 'paymentRef', 'slotLockId', 'createdAt', 'updatedAt'])
+        && data.bookingRef is string && data.bookingRef.size() >= 4 && data.bookingRef.size() <= 40
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+        && data.mobile is string && data.mobile.size() >= 7 && data.mobile.size() <= 25
+        && data.whatsapp is string && data.whatsapp.size() >= 7 && data.whatsapp.size() <= 25
+        && isOptString(data, 'email', 120)
+        && isOptStringList(data, 'serviceIds', 20)
+        && isOptStringList(data, 'serviceNames', 20)
+        && isOptString(data, 'packageId', 80)
+        && isOptString(data, 'packageName', 120)
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.startMinutes is number && data.startMinutes >= 0 && data.startMinutes <= 1440
+        && data.endMinutes is number && data.endMinutes > data.startMinutes && data.endMinutes <= 1440
+        && data.durationMinutes is number && data.durationMinutes >= 15 && data.durationMinutes <= 720
+        && data.totalPrice is number && data.totalPrice >= 0 && data.totalPrice <= 2000000
+        && isOptString(data, 'priceLabel', 80)
+        && isOptString(data, 'notes', 600)
+        && data.status in ['pending', 'confirmed', 'cancelled', 'completed']
+        && data.paymentStatus in ['unpaid', 'deposit_paid', 'paid', 'failed']
+        && isOptNumber(data, 'paymentAmount', 0, 2000000)
+        && (!('paymentMode' in data) || data.paymentMode in ['pay_later', 'deposit', 'full'])
+        && isOptString(data, 'paymentRef', 120)
+        && isValidId(data.slotLockId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['name', 'phone', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['name', 'phone', 'email', 'message', 'status', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 25
+        && isOptString(data, 'email', 120)
+        && data.message is string && data.message.size() >= 5 && data.message.size() <= 1000
+        && data.status in ['new', 'reviewed', 'archived']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.role in ['owner', 'admin']
+        && data.createdAt is timestamp;
+    }
+
+    // ─── Collections ─────────────────────────────────────────────────────────
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(packageId) && isValidPackage(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(packageId) && isValidPackage(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /publicSlots/{slotId} {
+      // Non-PII availability locks: publicly readable so customers see real-time slots
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.date is string;
+      allow create: if isValidId(slotId)
+        && isValidPublicSlot(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(slotId)
+        && isValidPublicSlot(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'date', 'time', 'startMinutes', 'endMinutes']);
+      allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    match /appointments/{appointmentId} {
+      // Strictly PII-protected: only studio admins can read/list/modify
+      allow get: if isAdmin() && isValidId(appointmentId);
+      allow list: if isAdmin();
+      allow create: if isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().status == 'pending'
+        && incoming().paymentStatus == 'unpaid'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/publicSlots/$(incoming().slotLockId));
+      allow update: if isAdmin()
+        && isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().bookingRef == existing().bookingRef
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'paymentStatus', 'paymentAmount', 'paymentMode', 'paymentRef',
+          'date', 'time', 'startMinutes', 'endMinutes', 'durationMinutes', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(appointmentId);
+    }
+
+    match /contactInquiries/{inquiryId} {
+      allow get: if isAdmin() && isValidId(inquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(inquiryId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isAdmin() && isValidId(uid);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(uid) && isValidAdmin(incoming()) && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // Startup connectivity check path
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

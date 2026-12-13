@@ -1,0 +1,343 @@
+import type {
+  BeautyService,
+  BridalPackage,
+  GalleryItem,
+  ServiceCategory,
+  StudioSettings,
+} from '../types/studio';
+
+export const STUDIO_IMAGES = {
+  hero: '/src/assets/images/indian_bridal_hero_1797140576544.jpg',
+  atelier: '/src/assets/images/about_studio_atelier_1797139842289.jpg',
+  makeup: '/src/assets/images/indian_bridal_makeup_1797140576658.jpg',
+  hair: '/src/assets/images/indian_bridal_hair_1797140579165.jpg',
+  skincare: '/src/assets/images/service_skincare_facial_1797139843486.jpg',
+  nails: '/src/assets/images/indian_bridal_henna_nails_1797140577245.jpg',
+};
+
+export const SERVICE_CATEGORIES: ServiceCategory[] = [
+  'Bridal Makeup',
+  'Party & Occasion Makeup',
+  'Hair Services',
+  'Facial & Skincare',
+  'Manicure & Pedicure',
+  'Nail Art & Nail Extensions',
+  'Threading & Waxing',
+  'Additional Beauty Services',
+];
+
+export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
+  studioName: 'Maison Aurelia',
+  address: '14 Atelier Lane, Heritage District, Mumbai 400001 (Placeholder)',
+  phone: '+91 98000 00000',
+  whatsappNumber: '919800000000',
+  email: 'concierge@maisonaurelia.example',
+  instagramUrl: 'https://instagram.com/maisonaurelia.studio',
+  mapsEmbedUrl: 'https://maps.google.com/maps?q=Mumbai&t=&z=13&ie=UTF8&iwloc=&output=embed',
+  openingTime: '10:00',
+  closingTime: '20:00',
+  workingDays: [0, 2, 3, 4, 5, 6], // Closed Mondays by default
+  slotIntervalMinutes: 30,
+  dailyCapacity: 8,
+  depositPercent: 30,
+  holidays: [],
+  blockedDates: [],
+};
+
+const makeService = (
+  id: string,
+  name: string,
+  category: ServiceCategory,
+  description: string,
+  durationMinutes: number,
+  imageUrl?: string,
+  isFeatured = false,
+  sortOrder = 10
+): BeautyService => ({
+  id,
+  name,
+  category,
+  description,
+  priceLabel: 'Upon consultation',
+  priceAmount: 0,
+  durationMinutes,
+  imageUrl,
+  isActive: true,
+  isFeatured,
+  sortOrder,
+});
+
+export const INITIAL_SERVICES: BeautyService[] = [
+  // BRIDAL MAKEUP
+  makeService('bridal-traditional', 'Traditional Bridal Makeup', 'Bridal Makeup', 'Timeless ceremonial finish balancing luminous complexion, soft kohl eyes, tiny bindi, and kundan jewellery harmony.', 180, STUDIO_IMAGES.makeup, true, 1),
+  makeService('bridal-hd', 'HD Bridal Makeup', 'Bridal Makeup', 'High-definition, light-diffusing artistry crafted for pheras, muhurtham daylight, and high-resolution flash photography.', 180, STUDIO_IMAGES.hero, true, 2),
+  makeService('bridal-airbrush', 'Airbrush Bridal Makeup', 'Bridal Makeup', 'Featherlight silicone-based airbrush mist delivering seamless, humidity-proof wear across long Indian wedding rituals.', 180, STUDIO_IMAGES.makeup, true, 3),
+  makeService('bridal-luxury', 'Luxury Bridal Makeup', 'Bridal Makeup', 'Signature couture formulas with private skin prep, bespoke lashes, polki maang tikka setting, and lehenga draping care.', 210, STUDIO_IMAGES.hero, false, 4),
+  makeService('bridal-engagement', 'Engagement Makeup', 'Bridal Makeup', 'Soft-focus editorial radiance tailored for ring ceremonies, sangeet portraits, and evening chandeliers.', 120, STUDIO_IMAGES.makeup, true, 5),
+  makeService('bridal-reception', 'Reception Makeup', 'Bridal Makeup', 'Sculpted evening glamour combining velvet skin texture, soft smoked eyes, and rose-nude or deep crimson lips.', 150, STUDIO_IMAGES.hero, false, 6),
+  makeService('bridal-guest', 'Wedding Guest Makeup', 'Bridal Makeup', 'Elegant, camera-ready saree and lehenga occasion styling designed for close family and bridal party guests.', 90, STUDIO_IMAGES.makeup, false, 7),
+  makeService('bridal-prewedding', 'Pre-Wedding Makeup', 'Bridal Makeup', 'Natural outdoor-ready makeup suited for editorial pre-wedding shoots, Haldi mornings, and multi-outfit changes.', 120, STUDIO_IMAGES.hero, false, 8),
+  makeService('bridal-destination', 'Destination Bridal Makeup', 'Bridal Makeup', 'Dedicated on-location bridal artistry tailored for Udaipur, Jaipur, Goa, coastal, and palace weddings.', 240, STUDIO_IMAGES.atelier, false, 9),
+  makeService('bridal-hairstyling', 'Bridal Hairstyling', 'Bridal Makeup', 'Classic bridal juda buns, romantic chignons, braids, fresh mogra gajra, and antique gold hairpin placement.', 90, STUDIO_IMAGES.hair, false, 10),
+  makeService('bridal-draping', 'Bridal Draping', 'Bridal Makeup', 'Precision Kanjeevaram saree, Banarasi lehenga, and double-dupatta pleating for effortless posture all day.', 45, STUDIO_IMAGES.hero, false, 11),
+  makeService('bridal-lashes', 'False Eyelash Application', 'Bridal Makeup', 'Custom-trimmed silk or mink-free individual clusters for soft flutter and natural depth.', 30, STUDIO_IMAGES.makeup, false, 12),
+
+  // PARTY & OCCASION MAKEUP
+  makeService('party-makeup', 'Party Makeup', 'Party & Occasion Makeup', 'Polished, radiant makeup curated for private celebrations, soirées, and milestone dinners.', 75, STUDIO_IMAGES.makeup, true, 13),
+  makeService('party-cocktail', 'Cocktail Makeup', 'Party & Occasion Makeup', 'Modern satin-glow evening look with softly sculpted contours and luminous highlight.', 90, STUDIO_IMAGES.hero, false, 14),
+  makeService('party-reception', 'Reception Makeup', 'Party & Occasion Makeup', 'Refined evening artistry crafted to complement gowns, sarees, and statement accessories.', 120, STUDIO_IMAGES.makeup, false, 15),
+  makeService('party-festive', 'Festive Makeup', 'Party & Occasion Makeup', 'Warm, celebratory hues and long-wear skin prep ideal for festive gatherings and family functions.', 75, STUDIO_IMAGES.hero, false, 16),
+  makeService('party-photoshoot', 'Photoshoot Makeup', 'Party & Occasion Makeup', 'Matte-balanced, texture-conscious finish built specifically for studio strobes and editorial lenses.', 90, STUDIO_IMAGES.makeup, false, 17),
+  makeService('party-model', 'Model Makeup', 'Party & Occasion Makeup', 'Clean runway and lookbook complexion work designed for rapid portfolio direction.', 90, STUDIO_IMAGES.hero, false, 18),
+  makeService('party-celebrity', 'Celebrity-Inspired Makeup', 'Party & Occasion Makeup', 'Bespoke recreation of iconic red-carpet finishes adapted to your bone structure and skin tone.', 105, STUDIO_IMAGES.makeup, false, 19),
+  makeService('party-special', 'Special Occasion Makeup', 'Party & Occasion Makeup', 'Graceful daytime or twilight makeover for anniversaries, baby showers, and formal galas.', 75, STUDIO_IMAGES.atelier, false, 20),
+
+  // HAIR SERVICES
+  makeService('hair-bridal', 'Bridal Hairstyling', 'Hair Services', 'Custom bridal architecture incorporating veil, matha patti, pearls, or seasonal blooms.', 90, STUDIO_IMAGES.hair, true, 21),
+  makeService('hair-party', 'Party Hairstyling', 'Hair Services', 'Sleek waves, textured ponytails, or soft romantic pins tailored to your outfit neckline.', 60, STUDIO_IMAGES.hair, false, 22),
+  makeService('hair-straightening', 'Hair Straightening', 'Hair Services', 'Glossy, heat-protected sleek straightening with humidity-resistant smoothing serum.', 45, STUDIO_IMAGES.hair, false, 23),
+  makeService('hair-curling', 'Hair Curling', 'Hair Services', 'Brushed Hollywood waves or airy soft curls calibrated for lasting movement and bounce.', 45, STUDIO_IMAGES.hair, false, 24),
+  makeService('hair-wash', 'Hair Wash', 'Hair Services', 'Cleansing botanical wash with relaxing scalp massage and balanced conditioning rinse.', 30, STUDIO_IMAGES.skincare, false, 25),
+  makeService('hair-spa', 'Hair Spa', 'Hair Services', 'Restorative steam infusion and nourishing mask ritual to revive shine and softness.', 60, STUDIO_IMAGES.skincare, false, 26),
+  makeService('hair-treatment', 'Hair Treatment', 'Hair Services', 'Targeted repair therapy addressing dryness, frizz, and pre-bridal cuticle smoothing.', 75, STUDIO_IMAGES.atelier, false, 27),
+  makeService('hair-styling', 'Hair Styling', 'Hair Services', 'Everyday editorial blowout, volume lift, or refined finish for meetings and events.', 45, STUDIO_IMAGES.hair, false, 28),
+  makeService('hair-extensions', 'Hair Extensions Styling', 'Hair Services', 'Seamless blending, curling, and secure pinning of client-supplied clip-in extensions.', 45, STUDIO_IMAGES.hair, false, 29),
+
+  // FACIAL & SKINCARE
+  makeService('skin-cleanup', 'Cleanup', 'Facial & Skincare', 'Gentle exfoliation, pore purification, and soothing botanical hydration for refreshed clarity.', 45, STUDIO_IMAGES.skincare, false, 30),
+  makeService('skin-basic-facial', 'Basic Facial', 'Facial & Skincare', 'Classic cleansing, lymphatic massage, and calming cream mask for balanced daily radiance.', 60, STUDIO_IMAGES.skincare, false, 31),
+  makeService('skin-premium-facial', 'Premium Facial', 'Facial & Skincare', 'Multi-step luxury dermal ritual combining active serums, sculpting massage, and LED calm.', 90, STUDIO_IMAGES.skincare, true, 32),
+  makeService('skin-gold-facial', 'Gold Facial', 'Facial & Skincare', 'Illuminating pre-event facial designed to impart a warm, luminous bridal sheen.', 75, STUDIO_IMAGES.skincare, false, 33),
+  makeService('skin-diamond-facial', 'Diamond Facial', 'Facial & Skincare', 'Micro-refining polishing treatment that softens texture and boosts natural skin brightness.', 75, STUDIO_IMAGES.skincare, false, 34),
+  makeService('skin-hydrating-facial', 'Hydrating Facial', 'Facial & Skincare', 'Deep moisture replenishment ideal before HD or airbrush bridal makeup application.', 60, STUDIO_IMAGES.skincare, false, 35),
+  makeService('skin-antiageing', 'Anti-Ageing Facial', 'Facial & Skincare', 'Firming peptide ritual and lifting facial massage to restore suppleness and tone.', 90, STUDIO_IMAGES.skincare, false, 36),
+  makeService('skin-detan', 'De-Tan Treatment', 'Facial & Skincare', 'Gentle brightening pack that calms sun exposure and restores even skin tone.', 45, STUDIO_IMAGES.skincare, false, 37),
+  makeService('skin-polishing', 'Skin Polishing', 'Facial & Skincare', 'Delicate resurfacing polish leaving skin silky smooth and camera-ready.', 60, STUDIO_IMAGES.atelier, false, 38),
+  makeService('skin-bleach', 'Face Bleach', 'Facial & Skincare', 'Mild lightening treatment carefully patch-tested for sensitive facial skin.', 30, STUDIO_IMAGES.skincare, false, 39),
+  makeService('skin-mask', 'Face Mask Treatment', 'Facial & Skincare', 'Targeted soothing clay, hydro-jelly, or rose-infused sheet mask recovery session.', 30, STUDIO_IMAGES.skincare, false, 40),
+
+  // MANICURE & PEDICURE
+  makeService('mani-basic', 'Basic Manicure', 'Manicure & Pedicure', 'Clean shaping, gentle soak, cuticle care, hydrating balm, and optional classic polish.', 40, STUDIO_IMAGES.nails, false, 41),
+  makeService('mani-luxury', 'Luxury Manicure', 'Manicure & Pedicure', 'Aromatherapy soak, mineral scrub, warm towel wrap, forearm massage, and high-gloss finish.', 60, STUDIO_IMAGES.nails, false, 42),
+  makeService('mani-gel', 'Gel Manicure', 'Manicure & Pedicure', 'Chip-resistant UV-cured gel color delivering mirror shine across wedding celebrations.', 50, STUDIO_IMAGES.nails, false, 43),
+  makeService('mani-french', 'French Manicure', 'Manicure & Pedicure', 'Ultra-fine ivory tips over sheer champagne base for understated bridal poise.', 50, STUDIO_IMAGES.nails, false, 44),
+  makeService('pedi-basic', 'Basic Pedicure', 'Manicure & Pedicure', 'Refreshing foot soak, heel smoothing, nail shaping, cuticle tidy, and hydration.', 45, STUDIO_IMAGES.skincare, false, 45),
+  makeService('pedi-luxury', 'Luxury Pedicure', 'Manicure & Pedicure', 'Botanical foot bath, exfoliating polish, mask wrap, and soothing lower-leg massage.', 60, STUDIO_IMAGES.skincare, false, 46),
+  makeService('pedi-spa', 'Spa Pedicure', 'Manicure & Pedicure', 'Extended restorative pedicure with warm compress ritual and intensive callus care.', 75, STUDIO_IMAGES.atelier, false, 47),
+  makeService('pedi-gel', 'Gel Pedicure', 'Manicure & Pedicure', 'Long-lasting gel finish paired with delicate toe shaping and nourishing cuticle oil.', 60, STUDIO_IMAGES.nails, false, 48),
+  makeService('nail-cleaning', 'Nail Cleaning', 'Manicure & Pedicure', 'Hygienic surface cleansing and buffing for naturally healthy nails.', 20, STUDIO_IMAGES.nails, false, 49),
+  makeService('nail-shaping', 'Nail Shaping', 'Manicure & Pedicure', 'Precision filing into almond, oval, square, or soft ballerina silhouettes.', 15, STUDIO_IMAGES.nails, false, 50),
+  makeService('nail-cuticle', 'Cuticle Care', 'Manicure & Pedicure', 'Gentle pushing, refinement, and botanical oil conditioning for clean nail beds.', 20, STUDIO_IMAGES.nails, false, 51),
+
+  // NAIL ART & NAIL EXTENSIONS
+  makeService('art-classic', 'Classic Nail Art', 'Nail Art & Nail Extensions', 'Minimalist linework, micro-pearls, and refined neutral tones tailored to everyday grace.', 45, STUDIO_IMAGES.nails, false, 52),
+  makeService('art-bridal', 'Bridal Nail Art', 'Nail Art & Nail Extensions', 'Couture champagne, blush, and delicate gold-leaf artistry crafted for wedding rings.', 75, STUDIO_IMAGES.nails, true, 53),
+  makeService('art-french', 'French Nail Art', 'Nail Art & Nail Extensions', 'Modern micro-French, double-lined tips, or soft ombré baby-boomer styling.', 60, STUDIO_IMAGES.nails, false, 54),
+  makeService('art-3d', '3D Nail Art', 'Nail Art & Nail Extensions', 'Sculptural floral petals, pearlescent drops, and tactile couture accents.', 90, STUDIO_IMAGES.nails, false, 55),
+  makeService('art-glitter', 'Glitter Nail Art', 'Nail Art & Nail Extensions', 'Fine champagne shimmer fades and subtle evening sparkle detailing.', 60, STUDIO_IMAGES.nails, false, 56),
+  makeService('art-chrome', 'Chrome Nails', 'Nail Art & Nail Extensions', 'Mirror-sheen pearl glaze and rose-champagne chrome finishes.', 60, STUDIO_IMAGES.nails, false, 57),
+  makeService('ext-gel', 'Gel Nail Extensions', 'Nail Art & Nail Extensions', 'Lightweight sculpted gel extensions customized in length and strength.', 90, STUDIO_IMAGES.nails, false, 58),
+  makeService('ext-acrylic', 'Acrylic Nail Extensions', 'Nail Art & Nail Extensions', 'Durable architectural extensions ideal for extended wedding festivities.', 105, STUDIO_IMAGES.nails, false, 59),
+  makeService('ext-presson', 'Press-On Nails', 'Nail Art & Nail Extensions', 'Custom-sized reusable studio press-on sets prepared and delicately fitted.', 30, STUDIO_IMAGES.nails, false, 60),
+  makeService('ext-refill', 'Nail Refill', 'Nail Art & Nail Extensions', 'Balanced infill maintenance to keep gel or acrylic extensions flawless.', 60, STUDIO_IMAGES.nails, false, 61),
+  makeService('ext-removal', 'Nail Removal', 'Nail Art & Nail Extensions', 'Safe, gentle soak-off removal preserving natural nail bed integrity.', 30, STUDIO_IMAGES.nails, false, 62),
+
+  // THREADING & WAXING
+  makeService('thr-eyebrow', 'Eyebrow Threading', 'Threading & Waxing', 'Symmetrical shaping using crisp organic cotton thread for clean, lifted arches.', 15, STUDIO_IMAGES.atelier, false, 63),
+  makeService('thr-upperlip', 'Upper Lip Threading', 'Threading & Waxing', 'Quick, gentle precision removal finished with soothing aloe gel.', 10, STUDIO_IMAGES.atelier, false, 64),
+  makeService('thr-forehead', 'Forehead Threading', 'Threading & Waxing', 'Smooth hairline and forehead cleanup for seamless base makeup.', 15, STUDIO_IMAGES.atelier, false, 65),
+  makeService('thr-fullface', 'Full Face Threading', 'Threading & Waxing', 'Complete facial threading with calming rosewater compress.', 30, STUDIO_IMAGES.atelier, false, 66),
+  makeService('wax-fullarms', 'Full Arms Waxing', 'Threading & Waxing', 'Gentle premium warm wax leaving skin smooth and delicately conditioned.', 30, STUDIO_IMAGES.skincare, false, 67),
+  makeService('wax-halfarms', 'Half Arms Waxing', 'Threading & Waxing', 'Efficient lower-arm waxing with soothing post-care lotion.', 20, STUDIO_IMAGES.skincare, false, 68),
+  makeService('wax-fulllegs', 'Full Legs Waxing', 'Threading & Waxing', 'Thorough silk-finish leg waxing performed with hygienic single-use strips.', 45, STUDIO_IMAGES.skincare, false, 69),
+  makeService('wax-halflegs', 'Half Legs Waxing', 'Threading & Waxing', 'Lower-leg grooming finished with calming botanical balm.', 25, STUDIO_IMAGES.skincare, false, 70),
+  makeService('wax-underarms', 'Underarms Waxing', 'Threading & Waxing', 'Comfort-first sensitive wax formulated for delicate skin.', 15, STUDIO_IMAGES.skincare, false, 71),
+  makeService('wax-fullbody', 'Full Body Waxing', 'Threading & Waxing', 'Complete pre-bridal smoothing ritual in a private treatment suite.', 90, STUDIO_IMAGES.atelier, false, 72),
+  makeService('wax-bikini', 'Bikini Waxing', 'Threading & Waxing', 'Discreet, hygienic sensitive-skin waxing by senior female therapists.', 35, STUDIO_IMAGES.atelier, false, 73),
+
+  // ADDITIONAL BEAUTY SERVICES
+  makeService('add-brow-shaping', 'Eyebrow Shaping', 'Additional Beauty Services', 'Precision mapping and sculpting tailored to your natural facial proportions.', 20, STUDIO_IMAGES.makeup, false, 74),
+  makeService('add-lash-ext', 'Eyelash Extensions', 'Additional Beauty Services', 'Ultra-lightweight semi-permanent individual lash extensions for effortless curl.', 90, STUDIO_IMAGES.makeup, false, 75),
+  makeService('add-lash-lift', 'Eyelash Lifting', 'Additional Beauty Services', 'Gentle keratin curl lift enhancing your natural lashes for up to six weeks.', 60, STUDIO_IMAGES.makeup, false, 76),
+  makeService('add-brow-tint', 'Eyebrow Tinting', 'Additional Beauty Services', 'Soft, natural pigment tinting that adds fullness and balanced definition.', 25, STUDIO_IMAGES.makeup, false, 77),
+  makeService('add-body-polish', 'Body Polishing', 'Additional Beauty Services', 'Full-body mineral exfoliation and velvet oil wrap for luminous bridal skin.', 75, STUDIO_IMAGES.skincare, false, 78),
+  makeService('add-back-cleanup', 'Back Cleanup', 'Additional Beauty Services', 'Clarifying treatment designed for open-back bridal blouses and gowns.', 40, STUDIO_IMAGES.skincare, false, 79),
+  makeService('add-tan-removal', 'Tan Removal', 'Additional Beauty Services', 'Targeted arms, neck, and back brightening ritual before wedding events.', 45, STUDIO_IMAGES.skincare, false, 80),
+  makeService('add-consultation', 'Makeup Consultation', 'Additional Beauty Services', 'Private one-on-one session covering skin prep, palette direction, and bridal timeline.', 45, STUDIO_IMAGES.atelier, false, 81),
+];
+
+export const INITIAL_PACKAGES: BridalPackage[] = [
+  {
+    id: 'pkg-essential',
+    name: 'Essential Bridal Package',
+    tagline: 'Graceful precision for the intimate wedding ceremony',
+    description: 'Curated for brides seeking a luminous, timeless ceremony look with essential hairstyling, draping, and calm pre-wedding guidance.',
+    includedServices: [
+      'HD Bridal Makeup',
+      'Bridal Hairstyling',
+      'Bridal Draping & Veil Setting',
+      'False Eyelash Application',
+      'Pre-wedding Skincare Prep Advice',
+    ],
+    sessionsCount: 1,
+    consultationDetails: 'Includes a 30-minute private virtual or studio consultation to align on undertone, jewellery, and outfit palette.',
+    priceLabel: 'Upon consultation',
+    priceAmount: 0,
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'pkg-premium',
+    name: 'Premium Bridal Package',
+    tagline: 'Refined artistry across engagement and wedding day',
+    description: 'Designed for brides celebrating two signature events, pairing editorial HD or airbrush finishes with dedicated skin preparation.',
+    includedServices: [
+      'Engagement Makeup & Hairstyling',
+      'HD or Airbrush Bridal Makeup',
+      'Bridal Hairstyling & Floral Placement',
+      'Bridal Draping',
+      'Hydrating Pre-Bridal Facial',
+      'Classic Bridal Manicure',
+    ],
+    sessionsCount: 2,
+    consultationDetails: 'Includes a 45-minute in-studio consultation and custom skin preparation timeline four weeks prior.',
+    priceLabel: 'Upon consultation',
+    priceAmount: 0,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'pkg-luxury',
+    name: 'Luxury Bridal Package',
+    tagline: 'Complete multi-event makeover with couture skin and nails',
+    description: 'A deeply personal bridal journey covering three wedding functions, pre-bridal dermal rituals, and custom champagne nail artistry.',
+    includedServices: [
+      'Engagement / Cocktail Makeup',
+      'Airbrush Bridal Ceremony Makeup',
+      'Reception Glamour Makeover',
+      'Bridal Hairstyling & Extensions Styling',
+      'Luxury Facial & Body Polishing',
+      'Bridal Gel Nail Extensions & Art',
+    ],
+    sessionsCount: 3,
+    consultationDetails: 'Includes a dedicated bridal lookbook session, shade-matching trial, and direct concierge scheduling.',
+    priceLabel: 'Upon consultation',
+    priceAmount: 0,
+    isActive: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'pkg-royal',
+    name: 'Royal Bridal Experience',
+    tagline: 'Unrushed full-suite exclusivity for destination and palace weddings',
+    description: 'Our signature house experience reserving lead artists exclusively for your wedding festivities, complete with private suite access and touch-up support.',
+    includedServices: [
+      'Pre-Wedding Shoot Look',
+      'Engagement & Sangeet Styling',
+      'Luxury Couture Bridal Makeup',
+      'Reception Editorial Makeover',
+      'Complete Pre-Bridal Skincare & Spa Rituals',
+      'Bespoke Bridal Nail Art & Luxury Pedicure',
+      'On-location Artist Touch-Up Support',
+    ],
+    sessionsCount: 4,
+    consultationDetails: 'Includes private atelier buyout consultation, full makeup trial, outfit draping rehearsal, and bespoke itinerary planning.',
+    priceLabel: 'Upon consultation',
+    priceAmount: 0,
+    isActive: true,
+    sortOrder: 4,
+  },
+];
+
+export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'gal-1',
+    title: 'Ivory Banarasi Heritage Bride',
+    category: 'Bridal',
+    imageUrl: STUDIO_IMAGES.hero,
+    caption: 'Sunlit sandstone courtyard bridal look pairing champagne gold HD skin with uncut polki jewellery and sheer organza drape.',
+  },
+  {
+    id: 'gal-2',
+    title: 'Quiet Luxury Vanity Suite',
+    category: 'Skincare',
+    imageUrl: STUDIO_IMAGES.atelier,
+    caption: 'Our sunlit private bridal suite crafted with limestone arches and calm botanical finishes.',
+  },
+  {
+    id: 'gal-3',
+    title: 'Polki & Champagne Eye Artistry',
+    category: 'HD Makeup',
+    imageUrl: STUDIO_IMAGES.makeup,
+    caption: 'Softly diffused champagne shadow, delicate kohl, and rose-nude lips harmonized with a pearl maang tikka.',
+  },
+  {
+    id: 'gal-4',
+    title: 'Mogra Gajra Bridal Juda',
+    category: 'Hairstyling',
+    imageUrl: STUDIO_IMAGES.hair,
+    caption: 'Hand-sculpted low bridal bun encircled with fresh white mogra jasmine buds and antique gold hairpins.',
+  },
+  {
+    id: 'gal-5',
+    title: 'Botanical Pre-Bridal Ritual',
+    category: 'Skincare',
+    imageUrl: STUDIO_IMAGES.skincare,
+    caption: 'Cold-pressed serums, mineral clay masks, and warm linen rituals for luminous pre-wedding skin prep.',
+  },
+  {
+    id: 'gal-6',
+    title: 'Mehendi & Gold-Leaf French Nails',
+    category: 'Nail Art',
+    imageUrl: STUDIO_IMAGES.nails,
+    caption: 'Minimalist fine-line bridal henna paired with sheer champagne French tips and delicate gold foil accents.',
+  },
+  {
+    id: 'gal-7',
+    title: 'Airbrush Ceremony Radiance',
+    category: 'Airbrush',
+    imageUrl: STUDIO_IMAGES.hero,
+    caption: 'Featherlight airbrush finish that withstands emotional pheras, warm daylight, and twelve-hour celebrations.',
+  },
+  {
+    id: 'gal-8',
+    title: 'Engagement & Sangeet Soft Glow',
+    category: 'Engagement',
+    imageUrl: STUDIO_IMAGES.makeup,
+    caption: 'Warm rose-beige tones paired with brushed brows and a softly hydrated satin lip for evening celebrations.',
+  },
+  {
+    id: 'gal-9',
+    title: 'Dupatta Setting & Floral Juda',
+    category: 'Party Makeup',
+    imageUrl: STUDIO_IMAGES.hair,
+    caption: 'Secure double-dupatta pinning and balanced hair architecture crafted for graceful movement.',
+  },
+];
+
+export const CLIENT_TESTIMONIALS = [
+  {
+    id: 't-1',
+    quote:
+      'I wanted to look unmistakably like myself during my pheras—just calmer and more luminous. Every detail from my airbrush base to the mogra gajra lasted through eleven hours of celebration.',
+    name: 'Ananya Deshmukh',
+    role: 'Bride · Mumbai · December 2025',
+    service: 'Airbrush Bridal Makeup',
+  },
+  {
+    id: 't-2',
+    quote:
+      'The studio feels like stepping into a serene haveli sanctuary away from wedding chaos. My sangeet hair, pre-bridal skin prep, and champagne French nails were coordinated with quiet precision.',
+    name: 'Meera Kulkarni',
+    role: 'Bride · Jaipur · January 2026',
+    service: 'Premium Bridal Package',
+  },
+  {
+    id: 't-3',
+    quote:
+      'From the first consultation to pleating my heirloom Kanjeevaram saree, the team worked with genuine grace and impeccable hygiene. My family could not stop praising how natural everyone looked.',
+    name: 'Rhea Nair',
+    role: 'Bride · Udaipur · November 2025',
+    service: 'Luxury Bridal Package',
+  },
+];
